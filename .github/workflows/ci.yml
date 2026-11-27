@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: uv sync --frozen --extra dev
+      - name: Lint
+        run: |
+          uv run ruff check src tests scripts
+          uv run ruff format --check src tests scripts
+      - name: Type-check (strict on safety, control, estimation, sensing)
+        run: uv run mypy
+      - name: Fast tests
+        run: uv run pytest -m "not sumo"
+      - name: SUMO integration tests
+        run: uv run pytest -m sumo
+      - name: Experiment smoke run (1 seed, not committed)
+        run: uv run python -m signalsense experiments --suite main --seeds 1 --out /tmp/smoke --quiet
+      - name: Report builds from committed results
+        run: uv run python -m signalsense report --results results
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t signal-sense .

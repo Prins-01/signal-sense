@@ -91,6 +91,11 @@ check_untyped_defs = true
 module = ["signalsense.safety.*", "signalsense.control.*", "signalsense.timing", "signalsense.pcu", "signalsense.estimation.*", "signalsense.sensing.*"]
 strict = true
 
+# pandas-stubs types DataFrame cells as a wide union; the report code converts explicitly with float().
+[[tool.mypy.overrides]]
+module = ["signalsense.analysis.*"]
+disable_error_code = ["arg-type"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --strict-markers"

@@ -1,0 +1,20 @@
+modules = ["python-3.12"]
+run = "bash run.sh"
+entrypoint = "src/signalsense/dashboard/app.py"
+
+[nix]
+channel = "stable-24_05"
+# libraries the pip-installed SUMO binaries link against
+packages = ["xorg.libX11", "xorg.libXext", "xorg.libXrender", "libGL", "expat"]
+
+[env]
+PYTHONUNBUFFERED = "1"
+PORT = "8000"
+
+[deployment]
+run = ["bash", "run.sh"]
+deploymentTarget = "cloudrun"
+
+[[ports]]
+localPort = 8000
+externalPort = 80

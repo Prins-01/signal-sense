@@ -216,8 +216,8 @@ class Episode:
                 f"{approach}_{turn}",
                 typeID=cls.value,
                 departLane="best",
-                departPosLat="random",
                 departSpeed="desired",
+                arrivalPos=f"{self.cfg.junction.exit_length_m:.0f}",
             )
 
     # ------------------------------------------------------------------ main loop
@@ -237,6 +237,7 @@ class Episode:
     def step(self) -> StepInfo:
         t = self.t
         truth = self.sim.ground_truth(self.cfg.sensor.fov_m)
+        self.last_truth = truth  # for the dashboard's "camera vs truth" view only; never shown to a controller
         for a in APPROACHES:
             self._exits_pcu += (
                 sum(INDO_HCM_2017[v.vclass] for v in truth[a].crossed_stopline)

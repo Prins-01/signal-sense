@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIGNAL-SENSE · live digital twin</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">SIGNAL-SENSE <span>live digital twin</span></div>
+  <div class="hud">
+    <div><label>time</label><b id="t">–</b></div>
+    <div><label>mode</label><b id="mode" class="pill">–</b></div>
+    <div><label>green</label><b id="green">–</b></div>
+    <div><label>in network</label><b id="innet">–</b></div>
+    <div><label>conflicts</label><b id="conflicts">–</b></div>
+  </div>
+</header>
+<main>
+  <section class="stage">
+    <canvas id="map" aria-label="Junction with vehicles, signals and camera views"></canvas>
+    <div class="legend">
+      <span><i style="background:#f2a600"></i>two-wheeler</span>
+      <span><i style="background:#00b894"></i>auto</span>
+      <span><i style="background:#e8e8ed"></i>car</span>
+      <span><i style="background:#f47230"></i>bus</span>
+      <span><i style="background:#6a8ef0"></i>truck</span>
+      <span><i class="fov"></i>camera view</span>
+    </div>
+  </section>
+  <aside>
+    <div class="card">
+      <h3>Run</h3>
+      <div class="row">
+        <select id="controller"></select>
+        <select id="scenario"></select>
+        <input id="seed" type="number" min="0" value="0" title="seed">
+      </div>
+      <div class="row">
+        <button id="start" class="primary">Start</button>
+        <button id="pause">Pause</button>
+        <label class="speed">speed <input id="speed" type="range" min="1" max="30" value="4"><b id="speedv">4×</b></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Break something</h3>
+      <div class="row">
+        <select id="target"><option>N</option><option selected>E</option><option>S</option><option>W</option><option>ALL</option></select>
+        <button data-fault="blackout">Blackout</button>
+        <button data-fault="frozen">Freeze</button>
+        <button data-fault="glare">Glare</button>
+      </div>
+      <div class="row">
+        <button id="crash">Crash controller</button>
+        <button id="surge">Surge +40</button>
+        <button id="ped">Pedestrian</button>
+        <button id="clear" class="ghost">Clear faults</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Cameras <small>estimate vs truth (PCU in view)</small></h3>
+      <div id="approaches"></div>
+    </div>
+    <div class="card log">
+      <h3>Decision log</h3>
+      <ol id="log"></ol>
+    </div>
+  </aside>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
