@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIGNAL-SENSE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  product launch, Apple style: calm, confident, few words, huge type, every number real
+   IDEA   an Apple product page where the "product" is a junction that keeps working when its cameras fail
+   PICTURE a recorded SUMO run of the junction, drawn live on canvas, as the hero and the replay page
+   COLOUR alternating pure black and white sections; one Apple blue, signal green, amber and red only for signals
+   TYPE   Inter (closest Google font to SF Pro), 600-800, tight tracking; LAYOUT six full-screen pages, snap-scrolled */
+:root{--blue:#2997ff;--blue2:#0071e3;--green:#30d158;--amber:#ffb340;--red:#ff453a;--grey:#86868b;--ink:#f5f5f7;--line:#2c2c2e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink)}
+body{font:17px/1.47 Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+main{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth}
+section{min-height:100%;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:72px max(5vw,20px) 56px;position:relative}
+.light{background:#fff;color:#1d1d1f}
+.light .sub,.light .muted{color:#6e6e73}
+.wrap{width:100%;max-width:1200px;margin:0 auto}
+h1,h2{font-weight:700;letter-spacing:-.025em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,5.8vw,80px)}
+h2{font-size:clamp(34px,5vw,64px)}
+.name{font-size:clamp(19px,2vw,24px);font-weight:600;margin:0 0 10px;color:var(--grey)}
+.sub{font-size:clamp(19px,2vw,26px);line-height:1.3;color:#a1a1a6;font-weight:500;margin:18px 0 0;max-width:760px;text-wrap:balance}
+.grad{background:linear-gradient(90deg,#2997ff,#30d158 60%,#ffb340);-webkit-background-clip:text;background-clip:text;color:transparent}
+.center{text-align:center}.center .sub{margin-inline:auto}
+.links{display:flex;gap:28px;justify-content:center;align-items:center;margin-top:22px;flex-wrap:wrap}
+.links a{color:var(--blue);text-decoration:none;font-size:19px;font-weight:500}
+.links a:hover{text-decoration:underline}
+.btn{background:var(--blue2);color:#fff!important;padding:11px 22px;border-radius:999px}
+.btn:hover{text-decoration:none!important;background:#0077ed}
+.hero-fig{position:relative;height:clamp(220px,40vh,420px);margin-top:26px}
+canvas{display:block;width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:40px 48px;margin-top:56px}
+.stat>b{display:block;font-size:clamp(48px,6vw,80px);font-weight:700;letter-spacing:-.03em;line-height:1}
+.stat strong{font-weight:600;color:inherit;white-space:nowrap}
+.light .stat strong{color:#1d1d1f}
+.stat span{display:block;margin-top:10px;font-size:17px;color:#6e6e73;max-width:300px}
+.stat .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:52px}
+.st{background:#111113;border:1px solid var(--line);border-radius:22px;padding:22px 20px;position:relative}
+.st h3{margin:14px 0 6px;font-size:20px;letter-spacing:-.01em}
+.st p{margin:0;color:#a1a1a6;font-size:15px;line-height:1.45}
+.st svg{width:46px;height:46px}
+.st.shield{background:linear-gradient(160deg,#0a2a52,#111113 70%);border-color:#1f4f8a}
+.st:not(:last-child)::after{content:"";position:absolute;right:-12px;top:44px;width:10px;height:2px;background:#3a3a3c}
+.pcu{margin-top:36px;color:#a1a1a6;font-size:17px;max-width:900px}
+.pcu b{color:var(--ink)}
+.replay{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;margin-top:28px;align-items:stretch}
+.stage{position:relative;height:min(56vh,540px);background:radial-gradient(ellipse at center,#101014,#000 70%);border-radius:28px;overflow:hidden;border:1px solid #1c1c1e}
+.cap{position:absolute;left:22px;top:18px;font-weight:600;font-size:18px;transition:opacity .4s}
+.badge{position:absolute;right:20px;top:16px;padding:6px 14px;border-radius:999px;font-weight:600;font-size:14px;background:#0b2a4a;color:var(--blue)}
+.badge.degraded{background:#3a2c0b;color:var(--amber)}.badge.fixed_time{background:#3a1c0b;color:#ff9f0a}.badge.flash{background:#3a0b0b;color:var(--red)}
+.side{display:flex;flex-direction:column;gap:12px}
+.ladder{background:#111113;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:auto}
+.ladder h4{margin:0 0 10px;font-size:15px;font-weight:600}
+.rung{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;align-items:start;padding:7px 0;color:#6e6e73;font-size:14px;line-height:1.35;transition:color .3s}
+.rung i{width:10px;height:10px;border-radius:50%;background:#3a3a3c;margin-top:4px}
+.rung b{color:inherit;font-weight:600}
+.rung.on{color:var(--ink)}.rung.on i{background:var(--blue);box-shadow:0 0 0 4px rgba(41,151,255,.25)}
+.rung.on.degraded i{background:var(--amber);box-shadow:0 0 0 4px rgba(255,179,64,.25)}
+.rung.on.fixed_time i{background:#ff9f0a;box-shadow:0 0 0 4px rgba(255,159,10,.25)}
+.cam{background:#111113;border:1px solid var(--line);border-radius:18px;padding:12px 16px;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center}
+.cam .n{font-weight:700;font-size:20px;display:flex;align-items:center;gap:6px}
+.cam .bars{display:grid;gap:4px}
+.bar{height:6px;border-radius:3px;background:#2a2a2d;overflow:hidden}.bar i{display:block;height:100%;border-radius:3px}
+.cam .v{font-size:13px;color:#a1a1a6;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cam.bad{border-color:#5a1f1c}.cam.bad .v b{color:var(--red)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.ctl{display:flex;gap:12px;align-items:center;margin-top:6px}
+.ctl button{width:44px;height:44px;border-radius:50%;border:0;background:#1d1d1f;color:#fff;font-size:16px;cursor:pointer}
+.ctl input{flex:1;accent-color:var(--blue)}
+.ctl span{font-variant-numeric:tabular-nums;color:#a1a1a6;font-size:14px;width:48px;text-align:right}
+.note{font-size:13px;color:#6e6e73;margin-top:10px}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:40px}
+.chart h3{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}.chart p{margin:0 0 14px;font-size:14px;color:#6e6e73}
+.row{display:grid;grid-template-columns:7.6em minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.row .t{height:22px;background:#f2f2f4;border-radius:6px;overflow:hidden}.row .t i{display:block;height:100%;border-radius:6px;background:#c7c7cc}
+.row.ours .t i{background:linear-gradient(90deg,#0071e3,#2997ff)}
+.row.ours{font-weight:600}
+.row .val{text-align:right;font-variant-numeric:tabular-nums}
+.find{margin-top:34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.find div{background:#f5f5f7;border-radius:20px;padding:20px 22px;font-size:16px;color:#1d1d1f}
+.find b{font-size:30px;letter-spacing:-.02em;display:block;margin-bottom:6px}
+.limits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:42px}
+.limits div{border-top:1px solid var(--line);padding-top:14px;color:#a1a1a6;font-size:15px}
+.limits b{color:var(--ink);display:block;font-size:17px;margin-bottom:4px}
+footer{margin-top:44px;color:var(--grey);font-size:14px;display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:var(--blue);text-decoration:none}
+nav.dots{position:fixed;right:18px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:5}
+nav.dots button{width:10px;height:10px;border-radius:50%;border:0;background:#8e8e93;opacity:.45;padding:0;cursor:pointer}
+nav.dots button.on{opacity:1;background:var(--blue)}
+.count{position:fixed;left:20px;bottom:14px;font-size:13px;color:#8e8e93;z-index:5;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.st:not(:last-child)::after{display:none}.replay{grid-template-columns:minmax(0,1fr)}.charts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){section{padding:64px 18px 48px}.pipe{grid-template-columns:minmax(0,1fr)}.stage{height:52vh}nav.dots{display:none}}
+@media(prefers-reduced-motion:reduce){main{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main id="deck">
+
+<section id="p1" class="center">
+  <div class="wrap">
+    <p class="name">SIGNAL-SENSE</p>
+    <h1>Traffic lights that see.<br><span class="grad">And know when they can't.</span></h1>
+    <p class="sub">CCTV density estimation and dynamic signal control for Indian mixed traffic, with a safety shield no algorithm can override.</p>
+    <div class="links"><a class="btn" href="#p4">Watch it lose a camera</a><a href="#p5">See the results ›</a></div>
+    <div class="hero-fig"><canvas id="hero" aria-label="Recorded simulation of the junction"></canvas></div>
+  </div>
+</section>
+
+<section id="p2" class="light">
+  <div class="wrap">
+    <h2>Indian junctions don't follow lanes.<br>Or the plan.</h2>
+    <p class="sub">Fixed timings are designed from a traffic survey. Traffic moves on. Cameras promise adaptive signals, but cameras miss, freeze and go dark.</p>
+    <div class="stats">
+      <div class="stat"><b class="num">64%</b><span>of vehicles are two-wheelers in the lane-less mix we simulate. They filter between cars, so lane counts mean nothing.</span></div>
+      <div class="stat"><b class="num" data-k="drift_ft"></b><span>average delay of a perfectly tuned Webster plan once side-road traffic grows past its survey, vs <strong data-k="moderate_ft"></strong> when the survey is right.</span></div>
+      <div class="stat"><b class="num" data-k="sat"></b><span>PCU/h measured discharge of our simulated 9 m approach. India's RRL formula (525 × width) predicts <strong data-k="rrl"></strong>.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="p3">
+  <div class="wrap">
+    <h2>Five steps. One rule:<br><span class="grad">the AI only proposes.</span></h2>
+    <div class="pipe">
+      <div class="st"><svg viewBox="0 0 46 46"><rect x="4" y="12" width="28" height="20" rx="5" fill="#2997ff"/><path d="M32 18l10-6v20l-10-6z" fill="#2997ff" opacity=".6"/><circle cx="18" cy="22" r="5" fill="#000"/></svg><h3>Camera</h3><p>YOLO26 + BoT-SORT count vehicles per approach and class, converted to PCU.</p></div>
+      <div class="st"><svg viewBox="0 0 46 46"><path d="M23 5l16 6v11c0 10-7 17-16 20C14 39 7 32 7 22V11z" fill="none" stroke="#30d158" stroke-width="3"/><path d="M16 23l5 5 9-11" fill="none" stroke="#30d158" stroke-width="3" stroke-linecap="round"/></svg><h3>Watchdog</h3><p>Flags cameras that go dark, freeze or report an implausibly empty road.</p></div>
+      <div class="st"><svg viewBox="0 0 46 46"><path d="M5 34c8-2 10-20 18-20s10 18 18 20" fill="none" stroke="#ffb340" stroke-width="3"/><path d="M5 34h36" stroke="#3a3a3c" stroke-width="2"/></svg><h3>Queue filter</h3><p>A Kalman filter on vehicle conservation. When a camera dies, it keeps estimating instead of reading zero.</p></div>
+      <div class="st"><svg viewBox="0 0 46 46"><rect x="16" y="4" width="14" height="38" rx="7" fill="#1d1d1f" stroke="#3a3a3c"/><circle cx="23" cy="13" r="4" fill="#ff453a"/><circle cx="23" cy="23" r="4" fill="#ffb340" opacity=".35"/><circle cx="23" cy="33" r="4" fill="#30d158" opacity=".35"/></svg><h3>Controller</h3><p>Actuated or max-pressure. Falls back to the Webster plan when too many cameras fail.</p></div>
+      <div class="st shield"><svg viewBox="0 0 46 46"><path d="M23 4l17 6v12c0 11-8 18-17 21C14 40 6 33 6 22V10z" fill="#2997ff"/><path d="M15 23l6 6 10-12" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg><h3>Safety shield</h3><p>Owns the lights. Min/max green, amber, all-red, a proven 200 s max red. A separate monitor checks every display.</p></div>
+    </div>
+    <p class="pcu">Why PCU? Saturation flow is measured in passenger-car units. <b>30 two-wheelers are 12 PCU</b>; 30 cars are 30. Counting heads gets the load wrong.</p>
+  </div>
+</section>
+
+<section id="p4">
+  <div class="wrap">
+    <h2>Watch it lose two cameras.</h2>
+    <p class="sub" style="font-size:19px">A real SUMO run, recorded second by second. Blue bar: what the system estimates. Grey bar: the truth it never sees.</p>
+    <div class="replay">
+      <div>
+        <div class="stage"><canvas id="replay" aria-label="Replay of the junction"></canvas><div class="cap" id="cap"></div><div class="badge" id="badge">adaptive</div></div>
+        <div class="ctl"><button id="play" aria-label="Play or pause">❚❚</button><input id="scrub" type="range" min="0" max="479" value="0" aria-label="Time"><span id="clock">0:00</span></div>
+      </div>
+      <div class="side"><div id="cams" class="side"></div>
+        <div class="ladder"><h4>Degradation ladder</h4>
+          <div class="rung" data-m="adaptive"><i></i><span><b>Adaptive.</b> Every camera trusted.</span></div>
+          <div class="rung" data-m="degraded"><i></i><span><b>Degraded.</b> One camera out: its queue is estimated by the filter.</span></div>
+          <div class="rung" data-m="fixed_time"><i></i><span><b>Fixed time.</b> Two or more out: the Webster plan runs.</span></div>
+          <div class="rung" data-m="flash"><i></i><span><b>Flash.</b> Only if the conflict monitor fires. It never did.</span></div>
+        </div></div>
+    </div>
+    <p class="note" id="rnote"></p>
+  </div>
+</section>
+
+<section id="p5" class="light">
+  <div class="wrap">
+    <h2 id="r-title"></h2>
+    <p class="sub" id="r-sub"></p>
+    <div class="charts" id="charts"></div>
+    <div class="find" id="finds"></div>
+  </div>
+</section>
+
+<section id="p6">
+  <div class="wrap">
+    <h2><span class="grad" data-k="conflicts_big"></span> conflicting greens.<br>Across <span data-k="runs"></span> runs.</h2>
+    <p class="sub">Every controller, including deliberately crashed ones, goes through the same shield. Property-based tests feed it random and adversarial requests; none break a rule.</p>
+    <div class="stats" style="margin-top:44px">
+      <div class="stat"><b class="num" data-k="tests"></b><span>automated tests, strict type-checking on the safety code, CI on every push.</span></div>
+      <div class="stat"><b class="num" data-k="longest_red"></b><span>longest any approach waited at red in any run. The guarantee is 200 s.</span></div>
+      <div class="stat"><b class="num" data-k="seeds"></b><span>paired seeds per comparison, Wilcoxon tests with Holm correction. Numbers here are generated from the result files.</span></div>
+    </div>
+    <div class="limits">
+      <div><b>Simulation, not a street</b>One calibrated junction in SUMO. Field results would differ.</div>
+      <div><b>Camera model assumed</b>Until measured on Indian CCTV (UVH-26); the script to measure it is included.</div>
+      <div><b>Glare goes unseen</b>Partial camera degradation looks like light traffic. We measured what it costs.</div>
+      <div><b>Next</b>Fine-tune on UVH-26, film a Phagwara junction, run on a Raspberry Pi 5.</div>
+    </div>
+    <footer><span>Prince · B.Tech CSE (AI &amp; ML), Lovely Professional University</span><a href="https://github.com/Prins-01/signal-sense">github.com/Prins-01/signal-sense</a></footer>
+  </div>
+</section>
+</main>
+<nav class="dots" id="dots" aria-label="Pages"></nav>
+<div class="count" id="count">1 / 6</div>
+
+<script>
+const DATA = /*DATA*/null;
+{
+const $ = (id) => document.getElementById(id);
+const pages = [...document.querySelectorAll("section")];
+const deck = $("deck");
+const fmt = (v, d = 0) => (v == null ? "–" : Number(v).toFixed(d));
+
+// ---------- numbers from results/headline.json
+const K = DATA ? DATA.k : {};
+document.querySelectorAll("[data-k]").forEach((el) => { el.textContent = K[el.dataset.k] ?? "–"; });
+
+// ---------- navigation: dots, keys, counter
+pages.forEach((p, i) => {
+  const b = document.createElement("button");
+  b.setAttribute("aria-label", "Page " + (i + 1));
+  b.onclick = () => p.scrollIntoView();
+  $("dots").appendChild(b);
+});
+const dots = [...$("dots").children];
+let cur = 0;
+const seen = new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting && e.intersectionRatio > 0.55) {
+    cur = pages.indexOf(e.target);
+    dots.forEach((d, i) => d.classList.toggle("on", i === cur));
+    $("count").textContent = `${cur + 1} / ${pages.length}`;
+    document.body.style.background = e.target.classList.contains("light") ? "#fff" : "#000";
+  }
+}), { root: deck, threshold: [0.55] });
+pages.forEach((p) => seen.observe(p));
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  const go = (i) => pages[Math.max(0, Math.min(pages.length - 1, i))].scrollIntoView();
+  if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  if (e.key === "Home") go(0);
+  if (e.key === "End") go(pages.length - 1);
+  if (e.key === "f" && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+});
+
+// ---------- results page (charts are HTML rows: bars with % width)
+if (DATA) {
+  $("r-title").textContent = DATA.results.title;
+  $("r-sub").textContent = DATA.results.sub;
+  $("charts").innerHTML = DATA.results.charts.map((c) => {
+    const max = Math.max(...c.rows.map((r) => r.v));
+    return `<div class="chart"><h3>${c.title}</h3><p>${c.note}</p>${c.rows.map((r) =>
+      `<div class="row ${r.ours ? "ours" : ""}"><span>${r.label}</span><div class="t"><i style="width:${(100 * r.v) / max}%"></i></div><span class="val">${fmt(r.v)} s</span></div>`).join("")}</div>`;
+  }).join("");
+  $("finds").innerHTML = DATA.results.finds.map((f) => `<div><b>${f.big}</b>${f.text}</div>`).join("");
+}
+
+// ---------- replay of a recorded SUMO run
+const SIZE = [[1.9, .8], [2.8, 1.4], [4, 1.7], [5.5, 2], [11, 2.5], [9, 2.5], [1.7, .65]];
+const COL = ["#ffb340", "#30d158", "#e8e8ed", "#b4b4ff", "#ff7a45", "#6e8efb", "#64d2ff"];
+const SIG = { G: "#30d158", y: "#ffb340", r: "#ff453a", f: "#ffb340" };
+const HEALTH = { o: "ok", f: "failed", s: "suspect" };
+let R = null, t = 0, playing = true, last = 0;
+
+function fit(cv) {
+  const r = cv.getBoundingClientRect();
+  cv.width = Math.max(1, r.width * devicePixelRatio);
+  cv.height = Math.max(1, r.height * devicePixelRatio);
+}
+function drawScene(cv, k, frac, zoom) {
+  if (!R || !cv.width) return;
+  const g = cv.getContext("2d");
+  const W = cv.width, H = cv.height, s = Math.min(W, H) / (2 * zoom);
+  const X = (x) => W / 2 + x * s, Y = (y) => H / 2 - y * s;
+  g.clearRect(0, 0, W, H);
+  g.lineCap = "butt";
+  for (const l of R.lanes) {
+    g.strokeStyle = "#1c1c1f"; g.lineWidth = l.w * s; g.beginPath();
+    l.s.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.stroke();
+  }
+  g.fillStyle = "#18181b"; g.beginPath();
+  R.junction.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.fill();
+  const f = R.frames[k], nx = R.frames[Math.min(k + 1, R.frames.length - 1)];
+  const next = new Map(nx.v.map((v) => [v[0], v]));
+  // camera views and signal heads, from the lane geometry of each approach
+  R.meta.approaches.forEach((a, i) => {
+    const ls = R.lanes.filter((l) => l.id.startsWith(a + "_in_"));
+    if (!ls.length) return;
+    const e0 = ls[0].s[ls[0].s.length - 1], b0 = ls[0].s[0], e1 = ls[ls.length - 1].s[ls[ls.length - 1].s.length - 1];
+    const L = Math.hypot(e0[0] - b0[0], e0[1] - b0[1]), ux = (e0[0] - b0[0]) / L, uy = (e0[1] - b0[1]) / L;
+    const half = ls.reduce((w, l) => w + l.w, 0) / 2, m = [(e0[0] + e1[0]) / 2, (e0[1] + e1[1]) / 2], px = -uy, py = ux;
+    const bad = f.c[i][0] !== "o", fov = R.meta.fov_m;
+    g.fillStyle = bad ? "rgba(255,69,58,.14)" : "rgba(41,151,255,.12)";
+    g.beginPath();
+    [[px * half, py * half], [-px * half, -py * half], [-px * half - ux * fov, -py * half - uy * fov], [px * half - ux * fov, py * half - uy * fov]]
+      .forEach(([dx, dy], j) => (j ? g.lineTo(X(m[0] + dx), Y(m[1] + dy)) : g.moveTo(X(m[0] + dx), Y(m[1] + dy))));
+    g.fill();
+    const sx = X(m[0] + px * (half + 3.5)), sy = Y(m[1] + py * (half + 3.5));
+    g.fillStyle = "#000"; g.beginPath(); g.arc(sx, sy, 2.6 * s, 0, 7); g.fill();
+    g.fillStyle = SIG[f.s[i]] || "#555"; g.beginPath(); g.arc(sx, sy, 1.9 * s, 0, 7); g.fill();
+  });
+  for (const v of f.v) {
+    const w = next.get(v[0]);
+    const x = (w ? v[1] + (w[1] - v[1]) * frac : v[1]) / 10, y = (w ? v[2] + (w[2] - v[2]) * frac : v[2]) / 10;
+    let ang = v[3];
+    if (w) { let d = w[3] - v[3]; if (d > 180) d -= 360; if (d < -180) d += 360; ang += d * frac; }
+    const [len, wid] = SIZE[v[4]];
+    g.save(); g.translate(X(x), Y(y)); g.rotate((ang * Math.PI) / 180);
+    g.fillStyle = COL[v[4]];
+    const ww = Math.max(wid * s, 1.2), ll = Math.max(len * s, 1.8);
+    g.beginPath(); g.roundRect(-ww / 2, 0, ww, ll, Math.min(ww, ll) * .25); g.fill(); g.restore();
+  }
+}
+function panel(k) {
+  const f = R.frames[k];
+  const mx = Math.max(15, ...f.c.map((c) => Math.max(c[1], c[2])));
+  $("cams").innerHTML = R.meta.approaches.map((a, i) => {
+    const [h, est, tru] = f.c[i];
+    const bad = h !== "o";
+    return `<div class="cam ${bad ? "bad" : ""}"><div class="n"><span class="dot" style="background:${SIG[f.s[i]]}"></span>${a}</div>
+      <div class="bars"><div class="bar"><i style="width:${(100 * est) / mx}%;background:#2997ff"></i></div><div class="bar"><i style="width:${(100 * tru) / mx}%;background:#636366"></i></div></div>
+      <div class="v">${bad ? "<b>" + HEALTH[h] + "</b>" : "camera ok"}<br>${est.toFixed(1)} / ${tru.toFixed(1)} PCU</div></div>`;
+  }).join("");
+  const b = $("badge"); b.textContent = f.m.replace("_", " "); b.className = "badge " + f.m;
+  document.querySelectorAll(".rung").forEach((r) => { r.className = "rung" + (r.dataset.m === f.m ? " on " + f.m : ""); });
+  const cap = [...R.captions].reverse().find((c) => c.t <= k && k - c.t < 40);
+  $("cap").textContent = cap ? cap.text : "";
+  $("scrub").value = k;
+  $("clock").textContent = `${Math.floor(k / 60)}:${String(k % 60).padStart(2, "0")}`;
+}
+function loop(now) {
+  if (R) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    if (playing) t = (t + dt * 6) % R.frames.length;  // 6x real time
+    const k = Math.floor(t), frac = t - k;
+    drawScene($("replay"), k, frac, 70);
+    drawScene($("hero"), k, frac, 95);
+    if (playing && Math.floor(t * 1) !== Math.floor((t - dt * 6) * 1)) panel(k);
+  }
+  last = now;
+  requestAnimationFrame(loop);
+}
+const ro = new ResizeObserver(() => { fit($("replay")); fit($("hero")); });
+ro.observe($("replay")); ro.observe($("hero"));
+$("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "❚❚" : "▶"; };
+$("scrub").oninput = (e) => { t = Number(e.target.value); panel(Math.floor(t)); };
+fetch("replay.json").then((r) => r.json()).then((d) => {
+  R = d; $("scrub").max = R.frames.length - 1; panel(0);
+  $("rnote").textContent = `Recorded with scripts/record_replay.py: ${R.meta.controller}, '${R.meta.scenario}' scenario, seed ${R.meta.seed}, from minute ${R.meta.start_s / 60} of the run. Played at 6× speed. Conflicts in this run: ${R.meta.conflicts}.`;
+}).catch(() => { $("rnote").textContent = "Replay data could not be loaded."; });
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

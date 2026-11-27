@@ -46,6 +46,7 @@ class SumoJunction:
     link_foes: list[list[bool]] = field(init=False, default_factory=list)
     lane_length: dict[str, float] = field(init=False, default_factory=dict)
     teleports: int = field(init=False, default=0)
+    steps: int = field(init=False, default=0)
     _prev_dist: dict[str, dict[str, float]] = field(init=False, default_factory=dict)
     _prev_on_approach: dict[str, dict[str, VehicleClass]] = field(init=False, default_factory=dict)
     _ts: Any = field(init=False, default=None)
@@ -159,6 +160,7 @@ class SumoJunction:
 
     def step(self) -> None:
         self._ts.simulationStep()
+        self.steps += 1
         self.teleports += self._ts.simulation.getStartingTeleportNumber()
 
     @property
@@ -169,7 +171,9 @@ class SumoJunction:
         return int(self._ts.simulation.getMinExpectedNumber())
 
     def ground_truth(self, fov_m: float) -> dict[str, GroundTruth]:
-        res = self._ts.junction.getContextSubscriptionResults(TLS_ID) or {}
+        # libsumo keeps subscription results across simulation restarts in one process: before the first step of
+        # this run they would describe the *previous* run's last step, so they are ignored (tests guard this).
+        res = self._ts.junction.getContextSubscriptionResults(TLS_ID) or {} if self.steps > 0 else {}
         tc = self._tc
         vehicles: dict[str, list[TrueVehicle]] = {a: [] for a in APPROACHES}
         now_dist: dict[str, dict[str, float]] = {a: {} for a in APPROACHES}

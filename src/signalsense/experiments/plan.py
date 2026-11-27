@@ -228,4 +228,9 @@ def tune_jobs() -> list[Job]:
     return jobs
 
 
-SUITES = {"main": main_jobs, "sweeps": sweep_jobs, "pcu": pcu_jobs, "tune": tune_jobs}
+def confirm_jobs() -> list[Job]:
+    """Only the confirmation part of the tuning suite (3 held-out seeds x 3 scenarios x 8 candidates)."""
+    return [j for j in tune_jobs() if j.experiment == "tune_confirm"]
+
+
+SUITES = {"main": main_jobs, "sweeps": sweep_jobs, "pcu": pcu_jobs, "tune": tune_jobs, "confirm": confirm_jobs}

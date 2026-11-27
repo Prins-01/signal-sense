@@ -21,7 +21,9 @@ def test_dashboard_end_to_end():
         client.post("/api/pause")  # stop the background clock; step by hand for determinism
         for _ in range(30):
             session.advance()
-        assert client.post("/api/fault", json={"approach": "E", "kind": "blackout", "duration_s": 60}).status_code == 200
+        assert (
+            client.post("/api/fault", json={"approach": "E", "kind": "blackout", "duration_s": 60}).status_code == 200
+        )
         assert client.post("/api/surge", json={"approach": "N", "vehicles": 10}).status_code == 200
         assert client.post("/api/ped/S").status_code == 200
         assert client.post("/api/crash/5").status_code == 200

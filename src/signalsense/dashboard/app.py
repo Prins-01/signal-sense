@@ -123,18 +123,20 @@ class Session:
         for idx, (a, est) in enumerate(zip(APPROACHES, info.estimates, strict=True)):
             gt = truth.get(a)
             true_pcu = sum(INDO_HCM_2017[v.vclass] for v in gt.vehicles if v.dist_m <= fov) if gt else 0.0
-            approaches.append({
-                "name": a,
-                "signal": info.out.signals[idx].value,
-                "est_pcu": round(est.pcu, 1),
-                "true_pcu": round(true_pcu, 1),
-                "detections": len(info.frames[a].detections),
-                "health": est.health.value,
-                "confidence": round(est.confidence, 2),
-                "censored": est.censored,
-                "red_s": round(ep.shield.red_times_s[idx]),
-                "pressure": round(info.pressures[idx], 1) if info.pressures else None,
-            })
+            approaches.append(
+                {
+                    "name": a,
+                    "signal": info.out.signals[idx].value,
+                    "est_pcu": round(est.pcu, 1),
+                    "true_pcu": round(true_pcu, 1),
+                    "detections": len(info.frames[a].detections),
+                    "health": est.health.value,
+                    "confidence": round(est.confidence, 2),
+                    "censored": est.censored,
+                    "red_s": round(ep.shield.red_times_s[idx]),
+                    "pressure": round(info.pressures[idx], 1) if info.pressures else None,
+                }
+            )
         vehicles = [[round(x, 1), round(y, 1), round(ang), cls] for _, x, y, ang, cls in ep.sim.vehicle_positions()]
         return {
             "type": "state",

@@ -55,10 +55,11 @@ def _experiments(args: argparse.Namespace) -> int:
     from signalsense.experiments.engine import run_jobs
     from signalsense.experiments.plan import SUITES
 
-    suites = list(SUITES) if args.suite == "all" else [args.suite]
+    suites = ["main", "sweeps", "pcu"] if args.suite == "all" else [args.suite]
     for suite in suites:
         maker = SUITES[suite]
-        jobs = maker() if args.seeds is None or suite == "tune" else maker(range(args.seeds))  # type: ignore[call-arg]
+        no_seeds = args.seeds is None or suite in ("tune", "confirm")
+        jobs = maker() if no_seeds else maker(range(args.seeds))  # type: ignore[call-arg]
         out = Path(args.out) / f"{suite}.csv"
         print(f"== {suite}: {len(jobs)} runs -> {out}")
         run_jobs(jobs, out, workers=args.workers, quiet=args.quiet)
@@ -90,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--oracle", action="store_true", help="perfect sensing")
     r.set_defaults(fn=_run)
     e = sub.add_parser("experiments")
-    e.add_argument("--suite", default="all", choices=["all", "main", "sweeps", "pcu", "tune"])
+    e.add_argument("--suite", default="all", choices=["all", "main", "sweeps", "pcu", "tune", "confirm"])
     e.add_argument("--seeds", type=int, default=None, help="use only the first N seeds (smoke runs)")
     e.add_argument("--workers", type=int, default=None)
     e.add_argument("--out", default=str(RESULTS))

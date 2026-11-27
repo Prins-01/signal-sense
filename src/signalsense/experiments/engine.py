@@ -98,7 +98,8 @@ def run_jobs(jobs: Sequence[Job], csv_path: Path, workers: int | None = None, qu
     ]
     t_start = time.perf_counter()
     n_done = 0
-    with ProcessPoolExecutor(max_workers=workers) as pool:
+    # one fresh process per run: no simulator state can leak from one run into the next
+    with ProcessPoolExecutor(max_workers=workers, max_tasks_per_child=1) as pool:
         futures = [pool.submit(_run, p) for p in payloads]
         for fut in as_completed(futures):
             row = fut.result()
