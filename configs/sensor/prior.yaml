@@ -1,0 +1,28 @@
+# Default camera error model ("prior"): ASSUMED values, not measured.
+#
+# These are placeholders typical of a nano-size YOLO detector on 1080p Indian CCTV within 60 m of the stop line.
+# Replace them with measured values by running `python scripts/fit_sensor_model.py` on a labelled set such as
+# UVH-26 (IISc, CC BY 4.0). That writes configs/sensor/measured.yaml with `measured: true`.
+# The noise-robustness experiments sweep every parameter over a wide range, so the main conclusions do not hinge
+# on these exact numbers.
+name: prior
+measured: false
+fov_m: 60.0
+recall:
+  two_wheeler: 0.80
+  auto: 0.88
+  car: 0.93
+  lcv: 0.90
+  bus: 0.95
+  truck: 0.95
+  bicycle: 0.65
+confusion:            # P(labelled as other class); the remainder is labelled correctly
+  auto: {car: 0.10}   # COCO has no auto-rickshaw class
+  two_wheeler: {bicycle: 0.03}
+  bus: {truck: 0.05}
+  truck: {bus: 0.05}
+  lcv: {car: 0.10, truck: 0.05}
+false_positive_rate_per_s: 0.05
+dropout_downtime: 0.01
+dropout_mean_outage_s: 60
+latency_s: 1

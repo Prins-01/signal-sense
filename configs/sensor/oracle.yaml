@@ -1,0 +1,9 @@
+# Perfect sensing: sees the whole 300 m approach, every vehicle, correct class, no delay. An upper bound only.
+name: oracle
+measured: false
+fov_m: 300.0
+recall: {}
+confusion: {}
+false_positive_rate_per_s: 0.0
+dropout_downtime: 0.0
+latency_s: 0

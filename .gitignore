@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.venv/
+*.egg-info/
+build/
+dist/
+.pythonlibs/
+.upm/
+.cache/
+.config/
+# raw video and model weights never go in the repo (privacy + size); see docs/THREAT_MODEL.md
+*.mp4
+*.avi
+*.mov
+*.pt
+*.onnx
+data/raw/
+runs/
