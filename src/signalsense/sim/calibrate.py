@@ -34,11 +34,14 @@ class Calibration:
         return self.saturation_pcu_h / 3600.0
 
 
+NETWORK_VERSION = 2  # bump whenever network.py changes how the junction is built (v2: "pass" connections)
+
+
 def junction_hash(junction: JunctionConfig) -> str:
     import hashlib
 
     # approach length does not affect discharge (calibration uses its own 600 m approach), so it is excluded
-    relevant = junction.model_dump_json(exclude={"approach_length_m"})
+    relevant = f"v{NETWORK_VERSION}:" + junction.model_dump_json(exclude={"approach_length_m"})
     return hashlib.sha256(relevant.encode()).hexdigest()[:12]
 
 

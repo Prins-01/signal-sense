@@ -1,0 +1,16 @@
+# Geometry for the pipeline smoke test on Intel's "car-detection.mp4" sample video (768x432, CC BY 4.0,
+# https://github.com/intel-iot-devkit/sample-videos). It is an overhead view of a car park lane, NOT an Indian
+# junction: it only proves the detector -> tracker -> line counter -> CameraFrame chain works on real footage.
+# Two "approaches" share the view: traffic moving down the image and traffic moving up.
+# No homography (no measured ground points), so distances are a rough row-based interpolation.
+approaches:
+  - name: down
+    roi: [[0, 0], [768, 0], [768, 432], [0, 432]]
+    far_line: [[0, 60], [768, 60]]        # drawn left->right: counts downward motion
+    stop_line: [[0, 216], [768, 216]]
+    fov_m: 30
+  - name: up
+    roi: [[0, 0], [768, 0], [768, 432], [0, 432]]
+    far_line: [[768, 372], [0, 372]]      # drawn right->left: counts upward motion
+    stop_line: [[768, 216], [0, 216]]
+    fov_m: 30

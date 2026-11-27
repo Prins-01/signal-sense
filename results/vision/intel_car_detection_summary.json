@@ -1,0 +1,26 @@
+{
+  "video": "car-detection.mp4",
+  "model": "yolo26n.pt",
+  "tracker": "botsort.yaml",
+  "processed_frames": 189,
+  "no_data_frames": 0,
+  "cpu_inference_ms_median": 57.6,
+  "totals": {
+    "down": {},
+    "up": {
+      "exit_bus": 1
+    }
+  },
+  "count_check": {
+    "down.exits": {
+      "counted": 0,
+      "truth": 2,
+      "error": -2
+    },
+    "up.exits": {
+      "counted": 1,
+      "truth": 2,
+      "error": -1
+    }
+  }
+}

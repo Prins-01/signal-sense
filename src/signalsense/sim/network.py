@@ -22,6 +22,7 @@ from pathlib import Path
 from xml.sax.saxutils import quoteattr
 
 import numpy as np
+import sumolib
 
 from signalsense.config import APPROACHES, MAIN_APPROACHES, DemandConfig, JunctionConfig
 from signalsense.pcu import INDO_HCM_2017, PcuTable, VehicleClass, mean_pcu_per_vehicle
@@ -186,26 +187,45 @@ def build_network(junction: JunctionConfig, out_dir: str | Path) -> NetworkFiles
     nod.write_text("\n".join(nodes) + "\n", encoding="utf-8")
     edg.write_text("\n".join(edges) + "\n", encoding="utf-8")
     net = out / "junction.net.xml"
-    cmd = [
+    base_cmd = [
         sumo_binary("netconvert"),
         "--node-files",
         str(nod),
         "--edge-files",
         str(edg),
-        "--output-file",
-        str(net),
         "--no-turnarounds",
         "true",
         "--tls.default-type",
         "static",
+        "--tls.ignore-internal-junction-jam",
+        "true",
         "--junctions.corner-detail",
         "5",
         "--no-warnings",
         "true",
     ]
     if junction.lefthand:
-        cmd += ["--lefthand", "true"]
-    subprocess.run(cmd, check=True, capture_output=True, text=True)
+        base_cmd += ["--lefthand", "true"]
+    # Pass 1: let netconvert choose the lane-to-lane connections.
+    subprocess.run([*base_cmd, "--output-file", str(net)], check=True, capture_output=True, text=True)
+    # Pass 2: mark every connection "pass": with split (approach-wise) phasing no two approaches ever have green
+    # together, so a vehicle still inside the junction when its phase ends must clear the box rather than stop at
+    # an internal yield point. Without this SUMO builds a gridlock inside the junction (see docs/DECISIONS.md).
+    con = out / "junction.con.xml"
+    lines = ["<connections>"]
+    for c in sumolib.net.readNet(str(net)).getNode("C").getConnections():
+        lines.append(
+            f'  <connection from="{c.getFrom().getID()}" to="{c.getTo().getID()}" '
+            f'fromLane="{c.getFromLane().getIndex()}" toLane="{c.getToLane().getIndex()}" pass="true"/>'
+        )
+    lines.append("</connections>")
+    con.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    subprocess.run(
+        [*base_cmd, "--connection-files", str(con), "--output-file", str(net)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
     return NetworkFiles(net=net, junction=junction)
 
 
@@ -307,7 +327,9 @@ def default_cache_dir() -> Path:
 def ensure_network(junction: JunctionConfig, cache_dir: str | Path | None = None) -> NetworkFiles:
     """Build the network once per geometry and reuse it (keyed by a hash of the junction config)."""
     base = Path(cache_dir) if cache_dir else default_cache_dir()
-    key = hashlib.sha256(junction.model_dump_json().encode()).hexdigest()[:12]
+    from signalsense.sim.calibrate import NETWORK_VERSION
+
+    key = hashlib.sha256(f"v{NETWORK_VERSION}:{junction.model_dump_json()}".encode()).hexdigest()[:12]
     target = base / f"net_{key}"
     net = target / "junction.net.xml"
     if net.exists():

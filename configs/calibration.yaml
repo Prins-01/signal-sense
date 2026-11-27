@@ -1,7 +1,7 @@
-saturation_pcu_h: 4410.0
+saturation_pcu_h: 4651.0
 rrl_525W_pcu_h: 4725.0
-relative_to_rrl: -0.0667
+relative_to_rrl: -0.0157
 cycles_used: 8
-junction_hash: c5798acfecae
+junction_hash: a8040f2ac7f2
 method: standing-queue discharge, PCU (Indo-HCM) entering the junction in green seconds
   5-45

@@ -1,0 +1,5 @@
+# Hand count of cars crossing the middle line of car-detection.mp4 (frame-by-frame at 1 fps, then checked):
+#   ~6 s  white car moving up        ~16 s red car moving up
+#   ~16 s silver car moving down     ~26 s white car moving down
+down: {exits: 2}
+up: {exits: 2}

@@ -41,6 +41,7 @@ class SumoJunction:
     emissions: bool = True
     gui: bool = False
     end_s: float = 4200.0
+    ignore_junction_blocker_s: float = 10.0
     link_approach: list[str] = field(init=False, default_factory=list)
     link_foes: list[list[bool]] = field(init=False, default_factory=list)
     lane_length: dict[str, float] = field(init=False, default_factory=dict)
@@ -75,6 +76,11 @@ class SumoJunction:
             "true",
             "--time-to-teleport",
             "300",
+            # A vehicle stuck inside the junction box (it entered late and its phase ended) is no longer yielded
+            # to once it has stood still this long. Without this, crossing flows wait on each other in a cycle
+            # and SUMO gridlocks; in reality drivers edge round a blocker. See docs/DECISIONS.md (ADR-009).
+            "--ignore-junction-blocker",
+            f"{self.ignore_junction_blocker_s:.0f}",
             "--tripinfo-output",
             str(self.tripinfo_path),
             "--tripinfo-output.write-unfinished",

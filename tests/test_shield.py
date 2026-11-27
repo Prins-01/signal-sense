@@ -85,12 +85,16 @@ def test_starvation_trigger_leaves_room_for_every_other_phase():
     # 200 - 3 * (19 + 6) = 125
     assert PARAMS.starvation_trigger_s == pytest.approx(125)
     with pytest.raises(ValueError, match="max_red too small"):
-        ShieldParams(n_phases=4, min_green_s=7, max_green_s=60, max_red_s=60, amber_s=3, all_red_s=3, ped_min_green_s=19)
+        ShieldParams(
+            n_phases=4, min_green_s=7, max_green_s=60, max_red_s=60, amber_s=3, all_red_s=3, ped_min_green_s=19
+        )
 
 
 def test_amber_below_irc_minimum_is_rejected():
     with pytest.raises(ValueError, match="IRC:93"):
-        ShieldParams(n_phases=4, min_green_s=7, max_green_s=60, max_red_s=200, amber_s=1.5, all_red_s=2, ped_min_green_s=19)
+        ShieldParams(
+            n_phases=4, min_green_s=7, max_green_s=60, max_red_s=200, amber_s=1.5, all_red_s=2, ped_min_green_s=19
+        )
 
 
 def test_greedy_controller_cannot_starve_anyone():

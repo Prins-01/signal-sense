@@ -6,12 +6,13 @@ junction do not back up into it in our scenarios (see docs/ALGORITHMS.md).
 
 Two termination rules decide *when* the current green ends:
 
-* ``"pressure"`` (textbook, slotted): every ``decision_interval_s`` switch to the max-pressure phase if it beats the
-  current one by ``switch_margin_pcu``. Tuning showed this switches too often: each switch costs one intergreen
-  of lost time, which pure max-pressure ignores.
-* ``"gap"`` (default): keep the green while vehicles are still discharging (a detection in the stop-line zone
-  within ``gap_s``), then give the next green to the **max-pressure** phase instead of the next phase in a fixed
-  cycle. If the current approach's camera is not healthy, its green ends when the estimated load is cleared.
+* ``"pressure"`` (default; textbook, slotted): every ``decision_interval_s`` switch to the max-pressure phase if it
+  beats the current one by ``switch_margin_pcu``. With a small margin this switches far too often, because each
+  switch costs one intergreen of lost time, which pure max-pressure ignores. Tuning on held-out seeds picked a
+  15 PCU margin (about twice what the junction discharges during one 6 s intergreen) and 10 s slots.
+* ``"gap"`` (rejected in tuning, kept for the record): keep the green while vehicles are still discharging, then
+  give the next green to the max-pressure phase instead of the next phase in a fixed cycle. Acyclic service made
+  some approaches wait until the shield's max-red rule, so it was worse and more erratic than both parents.
 
 Either way the controller only proposes. Starvation, minimum and maximum green are the shield's job.
 """
@@ -31,7 +32,7 @@ CLEARED_PCU = 1.0
 @dataclass
 class MaxPressureController:
     weight: Literal["pcu", "count"] = "pcu"
-    termination: Literal["gap", "pressure"] = "gap"
+    termination: Literal["gap", "pressure"] = "pressure"
     decision_interval_s: float = 10.0
     switch_margin_pcu: float = 15.0
     gap_s: float = 2.0
