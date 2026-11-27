@@ -91,7 +91,6 @@ def sweep_levels() -> dict[str, tuple[str, SensorConfig]]:
         return base.model_copy(update=kw)
 
     return {
-        "dropout_5%": ("dropout", with_(name="dropout_5", dropout_downtime=0.05)),
         "dropout_15%": ("dropout", with_(name="dropout_15", dropout_downtime=0.15)),
         "dropout_30%": ("dropout", with_(name="dropout_30", dropout_downtime=0.30)),
         "blackout_2cams": (
@@ -114,7 +113,6 @@ def sweep_levels() -> dict[str, tuple[str, SensorConfig]]:
         "glare_1cam": ("degradation", with_(name="glare_1", camera_recall_scale={"E": 0.3})),
         "rain_all": ("degradation", with_(name="rain", recall_scale=0.6)),
         "fov_30m": ("field_of_view", with_(name="fov_30", fov_m=30.0)),
-        "fov_120m": ("field_of_view", with_(name="fov_120", fov_m=120.0)),
         "oracle": ("upper_bound", load_sensor(SENSORS / "oracle.yaml")),
     }
 
