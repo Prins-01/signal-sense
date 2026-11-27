@@ -33,13 +33,22 @@ SCEN = {
 
 
 def count_tests() -> int:
+    """Number of tests pytest collects (per-file counts are summed; pyproject already adds -q)."""
     out = subprocess.run(
-        [sys.executable, "-m", "pytest", "--collect-only", "-q"], cwd=ROOT, capture_output=True, text=True, check=False
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:warnings"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
     ).stdout
-    for line in reversed(out.splitlines()):
-        if "tests collected" in line or "test collected" in line:
+    total = 0
+    for line in out.splitlines():
+        name, _, n = line.rpartition(": ")
+        if name.startswith("tests/") and n.strip().isdigit():
+            total += int(n)
+        elif "tests collected" in line or "test collected" in line:
             return int(line.split()[0])
-    return 0
+    return total
 
 
 def pct(a: float, b: float) -> str:
@@ -48,7 +57,7 @@ def pct(a: float, b: float) -> str:
 
 def build(h: dict[str, Any], cal: dict[str, Any], n_tests: int) -> dict[str, Any]:
     d = h["delay"]
-    runs = h["runs"]["main"] + h["runs"]["sweeps"] + h["runs"].get("pcu", 0)
+    runs = h["runs"].get("total", h["runs"]["main"] + h["runs"]["sweeps"] + h["runs"].get("pcu", 0))
     k = {
         "drift_ft": f"{d['drift']['fixed_time']:.0f} s",
         "moderate_ft": f"{d['moderate']['fixed_time']:.0f} s",
@@ -69,13 +78,13 @@ def build(h: dict[str, Any], cal: dict[str, Any], n_tests: int) -> dict[str, Any
     sweep = {(t["level"], t["a"], t["b"]): t for t in h.get("sweep_tests", [])}
     s = h.get("sweeps", {})
     if "blackout_2cams" in s:
-        raw, ss = s["blackout_2cams"]["mp_pcu"], s["blackout_2cams"]["ua_mp_pcu"]
-        t = sweep.get(("blackout_2cams", "ua_mp_pcu", "mp_pcu"))
+        raw, ss = s["blackout_2cams"]["actuated"], s["blackout_2cams"]["ua_actuated"]
+        t = sweep.get(("blackout_2cams", "ua_actuated", "actuated"))
         finds.append(
             {
                 "big": pct(ss, raw),
-                "text": f"delay when two cameras die for ten minutes: SS-MP {ss:.0f} s vs "
-                f"{raw:.0f} s for max-pressure on raw counts ({t['a_better']}/{t['n']} seeds better).",
+                "text": f"delay when two cameras die for ten minutes: SS-Actuated {ss:.0f} s vs "
+                f"{raw:.0f} s for the same rule on raw counts ({t['a_better']}/{t['n']} seeds better).",
             }
         )
     best = min(("ua_actuated", "ua_mp_pcu"), key=lambda c: d["drift"][c])

@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import matplotlib
 
@@ -131,6 +131,10 @@ def fig_main(summ: pd.DataFrame, out: Path) -> None:
     order = list(CONTROLLERS)[::-1]
     for ax, scen in zip(axes, SCENARIOS, strict=True):
         s = summ[summ.scenario == scen].set_index("controller")
+        present = [c for c in order if c in s.index]
+        lo_all = min(float(s.loc[c, "mean_delay_s_lo"]) for c in present)
+        hi_all = max(float(s.loc[c, "mean_delay_s_hi"]) for c in present)
+        span = max(hi_all - lo_all, 1.0)
         for y, c in enumerate(order):
             if c not in s.index:
                 continue
@@ -139,7 +143,9 @@ def fig_main(summ: pd.DataFrame, out: Path) -> None:
             col = BLUE if c in OURS else GREY
             ax.plot([lo, hi], [y, y], color=col, linewidth=2, solid_capstyle="round")
             ax.plot(m, y, "o", color=col, markersize=8, markeredgecolor="white", markeredgewidth=1.5)
-            ax.text(hi + 2, y, f"{m:.0f}", va="center", fontsize=8.5, color=INK)
+            ax.text(hi + 0.03 * span, y, f"{m:.0f}", va="center", fontsize=8.5, color=INK)
+        # headroom so each panel's value labels stay inside it
+        ax.set_xlim(lo_all - 0.05 * span, hi_all + 0.16 * span)
         ax.set_title(SCEN_LABEL[scen], fontsize=10.5, color=INK, loc="left")
         ax.set_xlabel("mean delay per vehicle (s), 95% CI", fontsize=9, color=MUTED)
         _style(ax)
@@ -200,6 +206,26 @@ LEVEL_LABEL = {
     "glare_1cam": "Glare: 1 camera at 30% recall",
     "fov_30m": "Short view: 30 m",
 }
+
+
+# ------------------------------------------------------------------------------------------------ tuning
+def tuning_table(confirm: pd.DataFrame) -> pd.DataFrame:
+    """Mean delay and phase changes per candidate setting and scenario (held-out seeds, perfect cameras)."""
+    g = confirm.groupby(["family", "params", "scenario"]).agg(
+        delay=("mean_delay_s", "mean"), switches=("switches", "mean"), n=("seed", "nunique")
+    )
+    t = g.unstack("scenario")
+    rows = []
+    for key, r in t.iterrows():
+        family, params = cast(tuple[str, str], key)
+        row: dict[str, Any] = {"family": family, "params": params}
+        for scen in SCENARIOS:
+            if ("delay", scen) in r.index:
+                row[f"delay_{scen}"] = round(float(r[("delay", scen)]), 1)
+                row[f"switches_{scen}"] = round(float(r[("switches", scen)]), 0)
+        row["n_seeds"] = int(r[("n", SCENARIOS[0])]) if ("n", SCENARIOS[0]) in r.index else 0
+        rows.append(row)
+    return pd.DataFrame(rows).sort_values(["family", "params"]).reset_index(drop=True)
 
 
 # ------------------------------------------------------------------------------------------------ report
@@ -281,13 +307,35 @@ def build_report(results: Path, docs: Path) -> dict[str, Any]:
             pcu_tests["p_holm"] = holm(pcu_tests.p.tolist())
             pcu_tests["verdict"] = pcu_tests.apply(_verdict, axis=1)
             all_tests.append(pcu_tests)
+    confirm = _load(results / "confirm.csv")
+    tuning = tuning_table(confirm) if confirm is not None and not confirm.empty else None
     pd.concat(all_tests, ignore_index=True).to_csv(results / "paired_tests.csv", index=False, float_format="%.5g")
     fig_main(summ, figs / "main_delay.png")
     headline = _headline(main, summ, tests, sweeps, sweep_tests, pcu_tests)
+    if tuning is not None:
+        headline["tuning"] = tuning.to_dict("records")
+    # safety is reported over every run of every suite, not just the main one
+    frames = [f for f in (main, sweeps, pcu, confirm) if f is not None and not f.empty]
+    everything = pd.concat(frames, ignore_index=True)
+    headline["runs"] = {
+        "main": len(main),
+        "sweeps": 0 if sweeps is None else len(sweeps),
+        "pcu": 0 if pcu is None else len(pcu),
+        "tuning": 0 if confirm is None else len(confirm),
+        "total": len(everything),
+    }
+    headline["safety"] = {
+        "conflict_violations": int(everything.conflict_violations.sum()),
+        "longest_red_s": float(everything.max_red_observed_s.max()),
+        "teleports_total": int(main.teleports.sum()),
+        "teleports_per_run_main": round(float(main.teleports.mean()), 2),
+        "runs_checked": len(everything),
+        "vehicles_per_run_main": round(float(main.n_vehicles.mean())),
+    }
     (results / "headline.json").write_text(json.dumps(headline, indent=2), encoding="utf-8")
     headline["_results_dir"] = str(results)
     (docs / "RESULTS.md").write_text(
-        _markdown(main, summ, tests, sweeps, sweep_tests, pcu_tests, headline), encoding="utf-8"
+        _markdown(main, summ, tests, sweeps, sweep_tests, pcu_tests, headline, tuning), encoding="utf-8"
     )
     summary_md = _summary_block(summ, headline)
     for target in (docs.parent / "README.md", docs / "VIVA_PREP.md"):
@@ -313,10 +361,81 @@ def _summary_block(summ: pd.DataFrame, h: dict[str, Any]) -> str:
     lines += [
         "",
         f"Mean delay per vehicle in seconds, {h['seeds_main']} paired seeds per cell. "
-        f"Conflict-monitor violations across all runs: **{sf['conflict_violations']}**. "
+        f"Conflict-monitor violations across all {sf.get('runs_checked', '')} runs: **{sf['conflict_violations']}**. "
         f"Longest red: **{sf['longest_red_s']:.0f} s** (bound 200 s). Full tables and tests: docs/RESULTS.md.",
     ]
+    findings = _findings(h)
+    if findings:
+        lines += ["", "**What the results say** (all generated from the result files):", ""]
+        lines += [f"* {f}" for f in findings]
     return "\n".join(lines)
+
+
+def _p(t: dict[str, Any]) -> str:
+    return f"Holm p = {t['p_holm']:.2g}" if t["p_holm"] >= 0.001 else "Holm p < 0.001"
+
+
+def _findings(h: dict[str, Any]) -> list[str]:
+    """Plain-language findings, each built from a pre-registered or sweep test (empty if data are missing)."""
+    out: list[str] = []
+    d = h["delay"]
+    tests = {(t["scenario"], t["a"], t["b"]): t for t in h.get("tests", [])}
+    sweep = {(t["level"], t["a"], t["b"]): t for t in h.get("sweep_tests", [])}
+    best = min(OURS, key=lambda c: d["drift"][c] if d["drift"].get(c) is not None else float("inf"))
+    t = tests.get(("drift", best, "fixed_time"))
+    if t:
+        ft, ss = d["drift"]["fixed_time"], d["drift"][best]
+        out.append(
+            f"**When the traffic survey is out of date** (side-road traffic grew), {LABELS[best]} cuts mean delay "
+            f"from {ft:.0f} s to {ss:.0f} s ({100 * (ss - ft) / ft:+.0f}%), better on {t['a_better']}/{t['n']} seeds "
+            f"({_p(t)}). Every adaptive controller's mean delay is far below the stale plan's."
+        )
+    tm = [tests.get(("moderate", c, "fixed_time")) for c in ("actuated", "ua_actuated", "ua_mp_pcu")]
+    th = tests.get(("heavy", "ua_mp_pcu", "fixed_time"))
+    if all(tm) and th:
+        none_sig = all(x["p_holm"] >= 0.05 for x in tm if x)
+        heavy_txt = (
+            f"at heavy demand the Webster plan is best (SIGNAL-SENSE + max-pressure is {th['median_diff']:+.0f} s "
+            f"per vehicle, {_p(th)})"
+            if th["p_holm"] < 0.05 and th["median_diff"] > 0
+            else "at heavy demand no adaptive controller is reliably better than Webster"
+        )
+        out.append(
+            "**When the survey is exact, a Webster plan is hard to beat:** "
+            + ("no detectable difference at moderate demand; " if none_sig else "")
+            + heavy_txt
+            + ". Adaptive control pays off when the plan goes stale."
+        )
+    t = tests.get(("heavy", "ua_mp_pcu", "mp_pcu"))
+    if t and t["p_holm"] < 0.05:
+        out.append(
+            f"**Uncertainty-aware perception helps max-pressure** at heavy demand: {t['median_diff']:+.1f} s per "
+            f"vehicle vs raw camera counts, better on {t['a_better']}/{t['n']} seeds ({_p(t)})."
+        )
+    a = sweep.get(("blackout_2cams", "ua_actuated", "actuated"))
+    b = sweep.get(("blackout_2cams", "ua_mp_pcu", "mp_pcu"))
+    if a and b:
+        out.append(
+            f"**When two cameras die for ten minutes**, SIGNAL-SENSE saves {-a['median_diff']:.0f} s per vehicle "
+            f"with the actuated rule and {-b['median_diff']:.0f} s with max-pressure, on {a['a_better']}/{a['n']} "
+            f"and {b['a_better']}/{b['n']} seeds (exploratory sweep, 8 seeds)."
+        )
+    dr = sweep.get(("dropout_30%", "ua_actuated", "actuated"))
+    share = h.get("sweep_fixed_share", {}).get("dropout_30%", {}).get("ua_actuated")
+    if dr and share is not None:
+        out.append(
+            f"**A fallback is only as good as its plan.** With cameras dropping out 30% of the time, SIGNAL-SENSE "
+            f"spends {100 * share:.0f}% of the run on the (out-of-date) fixed-time plan and is "
+            f"{dr['median_diff']:+.1f} s per vehicle vs plain actuated (not significant). Next step: rebuild the "
+            "fallback plan from the filter's learned arrival rates."
+        )
+    pc = [tests.get((sc, "mp_pcu", "mp_count")) for sc in ("moderate", "heavy", "drift")]
+    if all(pc) and all(x["p_holm"] >= 0.05 for x in pc if x):
+        out.append(
+            "**PCU weighting vs plain counts: no detectable difference** for max-pressure in any scenario. "
+            "The choice of PCU table matters more: see the IRC:106 sensitivity in docs/RESULTS.md."
+        )
+    return out
 
 
 def _replace_block(path: Path, block: str) -> None:
@@ -370,6 +489,14 @@ def _headline(
             if lv in set(sweeps.level)
         }
         h["sweep_tests"] = sweep_tests.to_dict("records") if not sweep_tests.empty else []
+        h["sweep_fixed_share"] = {
+            lv: {
+                c: round(float(sweeps[(sweeps.level == lv) & (sweeps.controller == c)].share_fixed_time.mean()), 3)
+                for c in sorted(set(sweeps.controller))
+            }
+            for lv in LEVEL_ORDER
+            if lv in set(sweeps.level)
+        }
     if not pcu_tests.empty:
         h["pcu_tests"] = pcu_tests.to_dict("records")
     return h
@@ -383,6 +510,7 @@ def _markdown(
     sweep_tests: pd.DataFrame,
     pcu_tests: pd.DataFrame,
     h: dict[str, Any],
+    tuning: pd.DataFrame | None = None,
 ) -> str:
     out = [
         "# Results (generated)",
@@ -398,10 +526,14 @@ def _markdown(
         "",
         "## Safety (all runs)",
         "",
+        f"* runs checked (every suite: main, sweeps, PCU, tuning confirmation): {h['safety'].get('runs_checked', '')}",
         "* conflicting-green violations seen by the independent conflict monitor: "
         f"**{h['safety']['conflict_violations']}**",
         f"* longest red any approach waited: **{h['safety']['longest_red_s']:.0f} s** (hard bound 200 s)",
-        f"* SUMO teleports (vehicles stuck 300 s, removed by SUMO) in the main suite: {h['safety']['teleports_total']}",
+        "* SUMO teleports (a vehicle that has not moved for 300 s is removed by SUMO; a simulator artefact under "
+        f"heavy congestion, reported rather than hidden) in the main suite: {h['safety']['teleports_total']} "
+        f"({h['safety'].get('teleports_per_run_main', 0):.2f} per run, out of "
+        f"{h['safety'].get('vehicles_per_run_main', 0):,} vehicles per run on average)",
         "",
         "![main results](figures/main_delay.png)",
         "",
@@ -433,6 +565,7 @@ def _markdown(
         t["md"] = t.apply(lambda r: f"{r.median_diff:+.1f} [{r.ci_low:+.1f}, {r.ci_high:+.1f}]", axis=1)
         t["pf"], t["phf"] = t.p.map(_fmt_p), t.p_holm.map(_fmt_p)
         t["wins"] = t.apply(lambda r: f"{r.a_better}/{r.n}", axis=1)
+        t["effect_r"] = t.effect_r.map(lambda v: f"{v:+.2f}")
         t["A"], t["B"] = t.a.map(SHORT), t.b.map(SHORT)
         out += [
             "## Pre-registered paired comparisons (mean delay)",
@@ -492,6 +625,25 @@ def _markdown(
                 ["scenario", "a", "b", "md", "phf", "verdict"],
                 ["scenario", "A", "B", "median diff (s)", "p (Holm)", "verdict"],
             ),
+            "",
+        ]
+    if tuning is not None and not tuning.empty:
+        t = tuning.copy()
+        tcols, theads = ["family", "params"], ["family", "settings"]
+        for scen in SCENARIOS:
+            if f"delay_{scen}" in t:
+                t[f"c_{scen}"] = t.apply(
+                    lambda r, sc=scen: f"{r[f'delay_{sc}']:.1f} s / {r[f'switches_{sc}']:.0f}", axis=1
+                )
+                tcols.append(f"c_{scen}")
+                theads.append(f"{scen}: delay / phase changes")
+        out += [
+            "## Tuning confirmation (held-out seeds 902-904, perfect cameras)",
+            "",
+            "Each candidate setting on fresh tuning seeds, never the evaluation seeds. Mean delay per vehicle and mean "
+            "number of phase changes per run.",
+            "",
+            _md_table(t, tcols, theads),
             "",
         ]
     out += [

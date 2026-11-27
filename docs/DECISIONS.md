@@ -105,3 +105,19 @@ they were made; later ones may supersede earlier ones.
   No video in the repository (`.gitignore`), number plates blurred in every figure.
 * **Why.** India's DPDP Act 2023 covers digital personal data (faces, plates). Aggregate counts are not personal
   data, and a count message is a few hundred bytes per second instead of several Mbit/s of video.
+
+### ADR-016 · One fresh process per simulation run
+* **Context.** `test_runs_are_exactly_reproducible` failed when two episodes ran in the same process.
+* **Cause.** libsumo keeps context-subscription results across `close()`/`start()`, so the first observation of a
+  run described the last second of the previous run (inflated throughput, a biased first arrival-rate update).
+* **Decision.** The experiment engine runs each episode in a new worker process (`max_tasks_per_child=1`), and the
+  wrapper discards subscription data from before the first step. All results were regenerated.
+* **Lesson.** A determinism test is cheap and catches bugs that no result table would show.
+
+### ADR-017 · Fallback target: keep the survey plan for now (open issue)
+* **Finding.** With frequent random dropouts (30% downtime), the ladder spends about two thirds of the run on the
+  fixed-time plan; in the drift scenario that plan is out of date, so SIGNAL-SENSE is no better than limping on
+  with bad data (docs/RESULTS.md, sweeps).
+* **Decision.** Report it, do not tune it away after seeing the result.
+* **Next step.** Rebuild the fallback plan with Webster's formula from the queue filter's learned arrival rates,
+  so the fallback tracks demand drift; evaluate it as a new pre-registered experiment.

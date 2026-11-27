@@ -88,3 +88,9 @@ Every row in `results/*.csv` records the config hash, git commit, SUMO version a
    levels instead of ten. Decided before any result of the final run was seen.
 3. **Second SIGNAL-SENSE variant.** `ua_actuated` was added after tuning showed actuated control to be the
    strongest rule at an isolated junction (ADR-012), so the perception stack is tested with both rules.
+4. **Second full re-run: stale libsumo data.** `test_runs_are_exactly_reproducible` caught that libsumo keeps
+   context-subscription results across simulation restarts in the same process, so the first observation of a run
+   described the previous run's last second. Fix: one fresh process per run. Every result was regenerated; all
+   696 rows come from one commit (see Provenance in docs/RESULTS.md).
+5. **Tuning confirmation re-run as its own suite** (`--suite confirm`, 81 runs on held-out seeds 902-904), with the
+   textbook max-pressure setting added so the "switches too often" claim rests on data in `results/confirm.csv`.

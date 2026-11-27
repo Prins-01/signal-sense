@@ -1,0 +1,47 @@
+family,scenario,a,b,question,n,mean_a,mean_b,median_diff,ci_low,ci_high,p,effect_r,a_better,p_holm,verdict,level
+main,moderate,ua_actuated,actuated,SIGNAL-SENSE stack vs raw camera (actuated rule),15,68.394,69.171,0,0,0,0.8125,-0.2,3,1,no detectable difference,
+main,moderate,ua_mp_pcu,mp_pcu,SIGNAL-SENSE stack vs raw camera (max-pressure rule),15,66.655,68.039,-1.2376,-3.8908,1.372,0.25238,-0.35,9,1,no detectable difference,
+main,moderate,ua_mp_pcu,mp_pcu_fallback,queue filter + ladder vs fallback alone,15,66.655,68.252,-1.7133,-4.4862,0.72652,0.3028,-0.31667,10,1,no detectable difference,
+main,moderate,mp_pcu,mp_count,PCU weighting vs plain vehicle counts,15,68.039,68.583,-0.35397,-4.3202,1.439,0.71973,-0.11667,8,1,no detectable difference,
+main,moderate,actuated,fixed_time,actuated vs Webster,15,69.171,69.088,-0.065196,-2.365,3.1552,0.76154,0.1,8,1,no detectable difference,
+main,moderate,ua_actuated,fixed_time,SS-Actuated vs Webster,15,68.394,69.088,-0.0093265,-3.7616,3.1552,0.80396,-0.083333,8,1,no detectable difference,
+main,moderate,ua_mp_pcu,fixed_time,SS-MP vs Webster,15,66.655,69.088,-1.552,-5.3106,0.61578,0.15143,-0.43333,10,1,no detectable difference,
+main,moderate,ua_actuated,ua_mp_pcu,decision rule: actuated vs max-pressure (both with SIGNAL-SENSE),15,68.394,66.655,1.549,0.77596,4.8076,0.083252,0.51667,4,0.99902,no detectable difference,
+main,heavy,ua_actuated,actuated,SIGNAL-SENSE stack vs raw camera (actuated rule),15,126.12,127.68,0,-2.583,0,0.14844,-0.61111,6,1,no detectable difference,
+main,heavy,ua_mp_pcu,mp_pcu,SIGNAL-SENSE stack vs raw camera (max-pressure rule),15,126.3,142.51,-17.44,-18.167,-9.279,0.00042725,-0.93333,13,0.0085449,A better,
+main,heavy,ua_mp_pcu,mp_pcu_fallback,queue filter + ladder vs fallback alone,15,126.3,137.81,-12.429,-18.545,-1.9249,0.0033569,-0.81667,13,0.060425,no detectable difference,
+main,heavy,mp_pcu,mp_count,PCU weighting vs plain vehicle counts,15,142.51,141.89,4.3681,-7.0906,11.221,0.76154,0.1,6,1,no detectable difference,
+main,heavy,actuated,fixed_time,actuated vs Webster,15,127.68,118.16,9.7501,2.2851,18.501,0.0053711,0.78333,2,0.091309,no detectable difference,
+main,heavy,ua_actuated,fixed_time,SS-Actuated vs Webster,15,126.12,118.16,6.5329,4.4386,17.64,0.0067139,0.76667,2,0.10742,no detectable difference,
+main,heavy,ua_mp_pcu,fixed_time,SS-MP vs Webster,15,126.3,118.16,9.259,6.6986,13.89,0.0015259,0.86667,3,0.028992,B better,
+main,heavy,ua_actuated,ua_mp_pcu,decision rule: actuated vs max-pressure (both with SIGNAL-SENSE),15,126.12,126.3,-2.4576,-7.9367,7.7563,0.84692,-0.066667,9,1,no detectable difference,
+main,drift,ua_actuated,actuated,SIGNAL-SENSE stack vs raw camera (actuated rule),15,75.03,76.424,0,-3.5855,0,0.03125,-1,6,0.4375,no detectable difference,
+main,drift,ua_mp_pcu,mp_pcu,SIGNAL-SENSE stack vs raw camera (max-pressure rule),15,86.534,90.87,-4.3934,-12.407,0.082053,0.072998,-0.53333,11,0.94897,no detectable difference,
+main,drift,ua_mp_pcu,mp_pcu_fallback,queue filter + ladder vs fallback alone,15,86.534,92.464,-4.3081,-10.971,-0.71314,0.010254,-0.73333,13,0.15381,no detectable difference,
+main,drift,mp_pcu,mp_count,PCU weighting vs plain vehicle counts,15,90.87,87.938,2.569,-1.496,6.8104,0.083252,0.51667,5,0.99902,no detectable difference,
+main,drift,actuated,fixed_time,actuated vs Webster,15,76.424,150.6,-70.362,-89.834,-66.78,6.1035e-05,-1,15,0.0014648,A better,
+main,drift,ua_actuated,fixed_time,SS-Actuated vs Webster,15,75.03,150.6,-71.871,-89.834,-67.784,6.1035e-05,-1,15,0.0014648,A better,
+main,drift,ua_mp_pcu,fixed_time,SS-MP vs Webster,15,86.534,150.6,-63.843,-71.787,-54.48,6.1035e-05,-1,15,0.0014648,A better,
+main,drift,ua_actuated,ua_mp_pcu,decision rule: actuated vs max-pressure (both with SIGNAL-SENSE),15,75.03,86.534,-12.459,-17.763,-6.9336,6.1035e-05,-1,15,0.0014648,A better,
+sweep:oracle,drift,ua_actuated,actuated,SIGNAL-SENSE stack vs raw camera (actuated rule),8,72.768,72.768,0,0,0,1,0,0,1,no detectable difference,oracle
+sweep:oracle,drift,ua_mp_pcu,mp_pcu,SIGNAL-SENSE stack vs raw camera (max-pressure rule),8,84.783,84.322,0,-0.033307,0.052571,0.84375,0.14286,3,1,no detectable difference,oracle
+sweep:oracle,drift,ua_mp_pcu,mp_pcu_fallback,queue filter + ladder vs fallback alone,8,84.783,84.346,-0.009579,-0.080368,0.055794,0.74219,-0.16667,4,1,no detectable difference,oracle
+sweep:dropout_30%,drift,ua_actuated,actuated,SIGNAL-SENSE stack vs raw camera (actuated rule),8,114.44,104.82,6.7947,-12.564,33.377,0.3125,0.44444,3,0.625,no detectable difference,dropout_30%
+sweep:dropout_30%,drift,ua_mp_pcu,mp_pcu,SIGNAL-SENSE stack vs raw camera (max-pressure rule),8,107.05,107.38,3.8675,-9.8558,11.821,0.74219,0.16667,3,0.74219,no detectable difference,dropout_30%
+sweep:dropout_30%,drift,ua_mp_pcu,mp_pcu_fallback,queue filter + ladder vs fallback alone,8,107.05,133.61,-23.603,-45.032,-11.037,0.0078125,-1,8,0.023438,A better,dropout_30%
+sweep:blackout_2cams,drift,ua_actuated,actuated,SIGNAL-SENSE stack vs raw camera (actuated rule),8,104.13,135.33,-28.456,-45.139,-18.662,0.0078125,-1,8,0.023438,A better,blackout_2cams
+sweep:blackout_2cams,drift,ua_mp_pcu,mp_pcu,SIGNAL-SENSE stack vs raw camera (max-pressure rule),8,105.13,124.99,-20.158,-27.534,-15.571,0.0078125,-1,8,0.023438,A better,blackout_2cams
+sweep:blackout_2cams,drift,ua_mp_pcu,mp_pcu_fallback,queue filter + ladder vs fallback alone,8,105.13,115.13,-9.6301,-17.617,-5.0062,0.015625,-0.94444,7,0.023438,A better,blackout_2cams
+sweep:frozen_1cam,drift,ua_actuated,actuated,SIGNAL-SENSE stack vs raw camera (actuated rule),8,89.097,100.08,-14.483,-33.136,17.208,0.3125,-0.44444,5,0.3125,no detectable difference,frozen_1cam
+sweep:frozen_1cam,drift,ua_mp_pcu,mp_pcu,SIGNAL-SENSE stack vs raw camera (max-pressure rule),8,88.242,98.029,-13.568,-23.198,5.6183,0.078125,-0.72222,6,0.15625,no detectable difference,frozen_1cam
+sweep:frozen_1cam,drift,ua_mp_pcu,mp_pcu_fallback,queue filter + ladder vs fallback alone,8,88.242,115.12,-27.147,-41.006,-14.256,0.0078125,-1,8,0.023438,A better,frozen_1cam
+sweep:glare_1cam,drift,ua_actuated,actuated,SIGNAL-SENSE stack vs raw camera (actuated rule),8,76.249,77.886,0,0,0,1,-0.33333,1,1,no detectable difference,glare_1cam
+sweep:glare_1cam,drift,ua_mp_pcu,mp_pcu,SIGNAL-SENSE stack vs raw camera (max-pressure rule),8,114.82,126.48,-13.483,-19.925,-2.9862,0.015625,-0.94444,7,0.046875,A better,glare_1cam
+sweep:glare_1cam,drift,ua_mp_pcu,mp_pcu_fallback,queue filter + ladder vs fallback alone,8,114.82,124.28,-8.0786,-19.956,-3.0945,0.078125,-0.72222,7,0.15625,no detectable difference,glare_1cam
+sweep:fov_30m,drift,ua_actuated,actuated,SIGNAL-SENSE stack vs raw camera (actuated rule),8,73.156,73.424,0,-0.47632,0.0019483,0.875,-0.2,2,0.875,no detectable difference,fov_30m
+sweep:fov_30m,drift,ua_mp_pcu,mp_pcu,SIGNAL-SENSE stack vs raw camera (max-pressure rule),8,96.735,86.114,11.327,-2.3872,18.126,0.054688,0.77778,2,0.11719,no detectable difference,fov_30m
+sweep:fov_30m,drift,ua_mp_pcu,mp_pcu_fallback,queue filter + ladder vs fallback alone,8,96.735,84.994,11.38,-1.4799,23.224,0.039062,0.83333,2,0.11719,no detectable difference,fov_30m
+pcu,heavy,mp_pcu@IRC:106,mp_pcu@Indo-HCM,PCU table sensitivity,15,148.97,142.51,9.0052,1.4635,14.857,0.030151,0.63333,2,0.060303,no detectable difference,
+pcu,heavy,ua_mp_pcu@IRC:106,ua_mp_pcu@Indo-HCM,PCU table sensitivity,15,133.45,126.3,6.2988,1.0257,11.845,0.00061035,0.91667,2,0.0024414,B better,
+pcu,drift,mp_pcu@IRC:106,mp_pcu@Indo-HCM,PCU table sensitivity,15,98.248,90.87,13.451,0.71003,15.61,0.015076,0.7,4,0.045227,B better,
+pcu,drift,ua_mp_pcu@IRC:106,ua_mp_pcu@Indo-HCM,PCU table sensitivity,15,90.302,86.534,1.7708,-1.7166,9.3315,0.094604,0.5,6,0.094604,no detectable difference,
