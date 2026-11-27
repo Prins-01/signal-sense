@@ -285,6 +285,7 @@ def build_report(results: Path, docs: Path) -> dict[str, Any]:
     fig_main(summ, figs / "main_delay.png")
     headline = _headline(main, summ, tests, sweeps, sweep_tests, pcu_tests)
     (results / "headline.json").write_text(json.dumps(headline, indent=2), encoding="utf-8")
+    headline["_results_dir"] = str(results)
     (docs / "RESULTS.md").write_text(
         _markdown(main, summ, tests, sweeps, sweep_tests, pcu_tests, headline), encoding="utf-8"
     )

@@ -194,6 +194,7 @@ def tune_jobs() -> list[Job]:
                     )
     # confirmation on fresh tuning seeds, including the drift scenario and the rejected gap-out MP hybrid
     cands: list[tuple[str, str, dict[str, object]]] = [
+        ("mp_pcu", "mp_slotted", {"switch_margin_pcu": 2, "decision_interval_s": 5}),  # textbook-style setting
         ("mp_pcu", "mp_slotted", {"switch_margin_pcu": 10, "decision_interval_s": 10}),
         ("mp_pcu", "mp_slotted", {"switch_margin_pcu": 15, "decision_interval_s": 10}),
         ("mp_pcu", "mp_slotted", {"switch_margin_pcu": 15, "decision_interval_s": 15}),

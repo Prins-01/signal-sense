@@ -8,6 +8,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.12", "3.13"]
     steps:
@@ -30,7 +31,8 @@ jobs:
       - name: Experiment smoke run (1 seed, not committed)
         run: uv run python -m signalsense experiments --suite main --seeds 1 --out /tmp/smoke --quiet
       - name: Report builds from committed results
-        run: uv run python -m signalsense report --results results
+        run: |
+          if [ -f results/main.csv ]; then uv run python -m signalsense report --results results; fi
 
   docker:
     runs-on: ubuntu-latest

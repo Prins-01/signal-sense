@@ -30,8 +30,9 @@ The Webster baseline uses this measured value, so it is tuned to the simulator, 
 junction box when its phase ended stopped at an internal yield point and yielded to the next phase, which was
 in turn blocked by it, and so on round the junction. Because no two approaches ever have green together under
 split phasing, every connection is marked `pass` (vehicles in the box clear it instead of yielding), and SUMO's
-`--ignore-junction-blocker 10` lets a vehicle edge round a blocker that has stood still for 10 s. Runs that were
-not gridlocked are bit-for-bit unchanged by the fix.
+`--ignore-junction-blocker 10` lets a vehicle edge round a blocker that has stood still for 10 s. The blocker
+rule changes nothing in runs that do not gridlock (checked bit-for-bit); the `pass` change alters the network, so
+the calibration and every result were regenerated after it.
 
 **Limits.** One junction, no network effects, no pedestrians as agents, no buses stopping, no wrong-way or
 U-turning vehicles. The sublane model approximates lane-less behaviour; it is not calibrated against Indian
@@ -132,8 +133,9 @@ Pressure of a phase = PCU (or vehicle count) waiting on its approach; the downst
 formulation is dropped because the exits of an isolated junction never back up in these scenarios. Slotted:
 re-evaluate every 10 s, switch only if the best phase beats the current by 15 PCU. **Why the margin matters:**
 a switch costs one 6 s intergreen in which the junction discharges nothing; the tuned margin (≈ 2 × saturation
-flow × intergreen) makes the rule account for that lost time. With small margins it switched ~100 times per run
-instead of ~55 and lost to Webster even with perfect cameras. A "gap-out + max-pressure phase choice" hybrid was
+flow × intergreen) makes the rule account for that lost time. With a 2 PCU margin and 5 s slots it changed phase
+far more often than Webster and lost to it even with perfect cameras (switch counts per candidate are in
+`results/confirm.csv` and docs/RESULTS.md). A "gap-out + max-pressure phase choice" hybrid was
 also tuned and rejected: acyclic service left some approaches waiting until the shield's max-red rule.
 
 ### What changes with SIGNAL-SENSE
