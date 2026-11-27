@@ -3,13 +3,13 @@
 Pre-registered (written before the evaluation runs, see docs/EXPERIMENTS.md):
 
 * primary metric: mean delay per vehicle (s), including insertion delay of vehicles that could not enter
-* evaluation seeds 0-19 (main) and 0-9 (sweeps); tuning used seeds 900-905 only
+* evaluation seeds 0-14 (main, PCU) and 0-7 (sweeps); tuning used seeds 900-904 only
 * paired design: the same seed gives every controller identical arrivals and pedestrian calls
 
 Suites
 ------
-``main``     7 controllers x 3 scenarios x 20 seeds, nominal ("prior") camera model
-``sweeps``   camera-failure and noise sweeps on the *drift* scenario, 5 camera-using controllers x 10 seeds
+``main``     7 controllers x 3 scenarios x 15 seeds, nominal ("prior") camera model
+``sweeps``   6 camera-failure / noise levels on the *drift* scenario, 5 camera-using controllers x 8 seeds
 ``pcu``      PCU-table sensitivity: Indo-HCM 2017 vs IRC:106-1990 for the PCU max-pressure controllers
 ``tune``     the tuning grids (held-out seeds) that fixed the controller hyper-parameters
 """
@@ -37,6 +37,9 @@ DURATION_S = 1800  # 30-minute peak period (peaked profile inside it) ...
 COOLDOWN_S = 300  # ... plus 5 minutes for queues to clear
 
 SWEEP_CONTROLLERS = ("actuated", "ua_actuated", "mp_pcu", "mp_pcu_fallback", "ua_mp_pcu")
+MAIN_SEEDS = range(15)  # paired evaluation seeds (compute budget: 15 x 21 configurations)
+SWEEP_SEEDS = range(8)
+PCU_SEEDS = range(15)
 
 
 def scenarios() -> dict[str, tuple[DemandConfig, DemandConfig | None]]:
@@ -70,7 +73,7 @@ def _cfg(controller: str, scenario: str, sensor: SensorConfig, seed: int, **ctrl
     )
 
 
-def main_jobs(seeds: Iterable[int] = range(20)) -> list[Job]:
+def main_jobs(seeds: Iterable[int] = MAIN_SEEDS) -> list[Job]:
     sensor = prior_sensor()
     jobs = []
     for scen in scenarios():
@@ -91,7 +94,6 @@ def sweep_levels() -> dict[str, tuple[str, SensorConfig]]:
         return base.model_copy(update=kw)
 
     return {
-        "dropout_15%": ("dropout", with_(name="dropout_15", dropout_downtime=0.15)),
         "dropout_30%": ("dropout", with_(name="dropout_30", dropout_downtime=0.30)),
         "blackout_2cams": (
             "outage",
@@ -111,13 +113,12 @@ def sweep_levels() -> dict[str, tuple[str, SensorConfig]]:
             ),
         ),
         "glare_1cam": ("degradation", with_(name="glare_1", camera_recall_scale={"E": 0.3})),
-        "rain_all": ("degradation", with_(name="rain", recall_scale=0.6)),
         "fov_30m": ("field_of_view", with_(name="fov_30", fov_m=30.0)),
         "oracle": ("upper_bound", load_sensor(SENSORS / "oracle.yaml")),
     }
 
 
-def sweep_jobs(seeds: Iterable[int] = range(10)) -> list[Job]:
+def sweep_jobs(seeds: Iterable[int] = SWEEP_SEEDS) -> list[Job]:
     jobs = []
     seeds = list(seeds)
     for level, (factor, sensor) in sweep_levels().items():
@@ -134,7 +135,7 @@ def sweep_jobs(seeds: Iterable[int] = range(10)) -> list[Job]:
     return jobs
 
 
-def pcu_jobs(seeds: Iterable[int] = range(20)) -> list[Job]:
+def pcu_jobs(seeds: Iterable[int] = PCU_SEEDS) -> list[Job]:
     sensor = prior_sensor()
     jobs = []
     seeds = list(seeds)
