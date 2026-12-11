@@ -40,6 +40,29 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build -t signal-sense .
 
+  codespace:
+    # Builds .devcontainer the way GitHub Codespaces does, then drives the dashboard like the browser would.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: |
+            set -e
+            python -m signalsense dashboard --port 8000 > /tmp/dashboard.log 2>&1 &
+            for i in $(seq 1 90); do curl -sf http://127.0.0.1:8000/api/options > /dev/null && break; sleep 1; done
+            curl -sf http://127.0.0.1:8000/ | grep -q "SIGNAL-SENSE"
+            curl -sf -X POST -H "Content-Type: application/json" \
+              -d '{"controller":"ua_mp_pcu","scenario":"drift","seed":0}' http://127.0.0.1:8000/api/start > /dev/null
+            sleep 3
+            t1=$(curl -sf http://127.0.0.1:8000/api/state | python -c "import json,sys; s=json.load(sys.stdin); assert s['type'] == 'state', s; print(s['t'])")
+            sleep 5
+            t2=$(curl -sf http://127.0.0.1:8000/api/state | python -c "import json,sys; print(json.load(sys.stdin)['t'])")
+            echo "simulation clock: $t1 s -> $t2 s"
+            python -c "assert $t2 > $t1, 'simulation is not advancing'"
+            cat /tmp/dashboard.log
+
   windows:
     # The project is often shown on someone else's Windows laptop: test the launcher and the full suite there.
     runs-on: windows-latest
