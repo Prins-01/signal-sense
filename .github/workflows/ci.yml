@@ -39,3 +39,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t signal-sense .
+
+  windows:
+    # The project is often shown on someone else's Windows laptop: test the launcher and the full suite there.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Launcher installs runtime deps and runs one simulation (run.ps1 check)
+        shell: pwsh
+        run: ./run.ps1 check
+      - name: Every test, including SUMO integration and the dashboard
+        shell: pwsh
+        run: ./run.ps1 test

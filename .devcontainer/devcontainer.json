@@ -1,0 +1,10 @@
+{
+  "name": "SIGNAL-SENSE",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends libx11-6 libxext6 libxrender1 libgl1 libxcb1 libexpat1 libatomic1 && pip install -e '.[dev]'",
+  "postAttachCommand": "python -m signalsense dashboard --port 8000",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "SIGNAL-SENSE dashboard", "onAutoForward": "openBrowser" }
+  }
+}

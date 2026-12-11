@@ -15,6 +15,16 @@ bash run.sh experiments     # re-run every experiment (resumable) and regenerate
 
 On Replit, press **Run**. With Docker: `docker build -t signal-sense . && docker run -p 8000:8000 signal-sense`.
 
+### On someone else's computer
+
+* **Just the presentation, no install:** download `site/signal-sense-offline.html` from this repo and double-click
+  it. It is one file with the replay built in, so it works from a USB stick and without internet.
+* **The live dashboard, in a browser only:** on GitHub, *Code → Codespaces → Create codespace on main*. The
+  container installs everything and opens the dashboard on port 8000 by itself (about 3-4 minutes the first time).
+* **The live dashboard on Windows:** install Python 3.12 from python.org (tick *Add python.exe to PATH*; no admin
+  rights needed), download this repo as a ZIP and unzip it, then double-click `run.bat`. The first run downloads
+  about 300 MB; the browser opens http://localhost:8000. CI runs the launcher and every test on Windows.
+
 ## What it does
 
 1. **Sees.** A YOLO26 detector and BoT-SORT tracker count vehicles per approach and class, inside a region drawn

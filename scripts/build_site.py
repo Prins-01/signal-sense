@@ -1,7 +1,8 @@
 """Build the presentation site (site/index.html) from results/headline.json: no number on it is typed by hand.
 
 python -m signalsense report          # writes results/headline.json
-python scripts/build_site.py          # writes site/index.html (site/replay.json comes from record_replay.py)
+python scripts/build_site.py          # writes site/index.html and site/signal-sense-offline.html
+                                      # (site/replay.json comes from record_replay.py)
 """
 
 from __future__ import annotations
@@ -128,7 +129,16 @@ def main() -> None:
     data = build(h, cal, count_tests())
     html = (ROOT / "site" / "template.html").read_text(encoding="utf-8")
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    (ROOT / "site" / "index.html").write_text(html.replace("/*DATA*/null", payload), encoding="utf-8")
+    page = html.replace("/*DATA*/null", payload)
+    (ROOT / "site" / "index.html").write_text(page, encoding="utf-8")
+    # Offline copy: one file with the replay inlined, so it opens by double-click (file://) with no server and no
+    # internet. Browsers block fetch() from file:// pages, which is why the hosted page keeps replay.json separate.
+    replay = (ROOT / "site" / "replay.json").read_text(encoding="utf-8").strip().replace("</", "<\\/")
+    fetch_call = 'fetch("replay.json").then((r) => r.json())'
+    if fetch_call not in page:
+        raise RuntimeError("template no longer loads replay.json the expected way; update build_site.py")
+    offline = page.replace(fetch_call, f"Promise.resolve({replay})")
+    (ROOT / "site" / "signal-sense-offline.html").write_text(offline, encoding="utf-8")
     print(json.dumps(data["k"], indent=1))
     print("finds:", *[f["big"] + " " + f["text"] for f in data["results"]["finds"]], sep="\n  ")
 

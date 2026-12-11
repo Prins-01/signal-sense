@@ -144,10 +144,12 @@ def sumo_home() -> Path:
 
 
 def sumo_binary(name: str) -> str:
-    path = sumo_home() / "bin" / name
-    if not path.exists():
-        raise FileNotFoundError(f"SUMO binary {name} not found under {path.parent}")
-    return str(path)
+    """Path to a SUMO executable; on Windows the wheel ships ``netconvert.exe``, ``sumo.exe`` and so on."""
+    folder = sumo_home() / "bin"
+    for candidate in (folder / name, folder / f"{name}.exe"):
+        if candidate.exists():
+            return str(candidate)
+    raise FileNotFoundError(f"SUMO binary {name} not found under {folder}")
 
 
 def in_edge(approach: str) -> str:
