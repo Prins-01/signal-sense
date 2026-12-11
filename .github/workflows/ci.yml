@@ -41,27 +41,34 @@ jobs:
       - run: docker build -t signal-sense .
 
   codespace:
-    # Builds .devcontainer the way GitHub Codespaces does, then drives the dashboard like the browser would.
+    # Builds .devcontainer the way GitHub Codespaces does (same image, same postCreateCommand), then drives the
+    # dashboard like the browser would. postAttachCommand is skipped here because it serves the dashboard forever.
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - uses: devcontainers/ci@v0.3
-        with:
-          push: never
-          runCmd: |
+      - run: npm install -g @devcontainers/cli@0.92.0
+      - name: Create the container (image + postCreateCommand)
+        run: devcontainer up --workspace-folder . --skip-post-attach
+      - name: Dashboard serves the page and the simulation clock advances
+        run: |
+          devcontainer exec --workspace-folder . bash -c '
             set -e
-            python -m signalsense dashboard --port 8000 > /tmp/dashboard.log 2>&1 &
+            timeout 150 python -m signalsense dashboard --port 8000 < /dev/null > /tmp/dashboard.log 2>&1 &
+            server=$!
             for i in $(seq 1 90); do curl -sf http://127.0.0.1:8000/api/options > /dev/null && break; sleep 1; done
             curl -sf http://127.0.0.1:8000/ | grep -q "SIGNAL-SENSE"
             curl -sf -X POST -H "Content-Type: application/json" \
-              -d '{"controller":"ua_mp_pcu","scenario":"drift","seed":0}' http://127.0.0.1:8000/api/start > /dev/null
+              -d "{\"controller\":\"ua_mp_pcu\",\"scenario\":\"drift\",\"seed\":0}" http://127.0.0.1:8000/api/start > /dev/null
             sleep 3
-            t1=$(curl -sf http://127.0.0.1:8000/api/state | python -c "import json,sys; s=json.load(sys.stdin); assert s['type'] == 'state', s; print(s['t'])")
+            t1=$(curl -sf http://127.0.0.1:8000/api/state | python -c "import json,sys; s=json.load(sys.stdin); assert s[\"type\"] == \"state\", s; print(s[\"t\"])")
             sleep 5
-            t2=$(curl -sf http://127.0.0.1:8000/api/state | python -c "import json,sys; print(json.load(sys.stdin)['t'])")
+            t2=$(curl -sf http://127.0.0.1:8000/api/state | python -c "import json,sys; print(json.load(sys.stdin)[\"t\"])")
             echo "simulation clock: $t1 s -> $t2 s"
-            python -c "assert $t2 > $t1, 'simulation is not advancing'"
+            kill $server || true
             cat /tmp/dashboard.log
+            python -c "assert $t2 > $t1, \"simulation is not advancing\""
+          '
 
   windows:
     # The project is often shown on someone else's Windows laptop: test the launcher and the full suite there.
